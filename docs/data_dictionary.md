@@ -133,3 +133,67 @@ Columns: `Day`, `Campaign`, `Campaign type` (Search, Shopping, Performance Max),
 - Free US shipping threshold: $75 until 2025-02-28, then $85. The standard shipping fee was $6.95, then $7.95.
 - Store launch: 2022-12-01, so every customer's first order is inside the data. There is no left-censoring.
 - Data cut-off: 2026-11-30. Recent cohorts are right-censored.
+
+---
+
+# Processed tables
+
+Created in `data/processed/` by notebook 1. Money is in USD without sales tax, converted at the order month's average rate.
+
+## fact_orders: one row per order
+
+Test orders are removed; wholesale and cancelled orders are kept and flagged.
+
+| Column | Meaning |
+|---|---|
+| order_id, order_number | Shopify order ID and order number (without `#`). |
+| order_ts, order_date, order_month | Order time (store-local), date and YYYY-MM. |
+| customer_key | The person after duplicate accounts are merged: the oldest Customer ID in the group, or `guest:` + email for buyers with no account. |
+| customer_order_seq, is_first_order | Position among the person's valid orders (1 = first); blank for orders that are not valid. |
+| country, currency, fx_rate | Shipping country, order currency and the USD rate used. |
+| gross_sales_usd, discount_usd, net_sales_usd | Goods value before discount, discount, and goods value after discount. UK and Australian VAT/GST is removed. |
+| refund_usd | Refunds on the ex-tax, ex-shipping basis, capped at net sales; 0 on cancelled orders. |
+| net_revenue_usd | Net sales minus refunds; 0 for cancelled orders. |
+| shipping_revenue_usd | Shipping charged to the customer; 0 for cancelled orders. |
+| cogs_usd | Product cost at the unit cost in force on the order date; 0 for cancelled orders. |
+| fulfillment_cost_usd | 3PL pick, pack, packaging, postage and surcharges, including reships. |
+| payment_fee_usd | Shopify Payments fee: 2.9% + $0.30 of the total charged online, 2.7% at POS, 0 if voided. |
+| contribution_margin_usd | net_revenue + shipping_revenue − cogs − fulfillment_cost − payment_fee. |
+| units | Items in the order. |
+| financial_status, is_cancelled, is_wholesale, in_scope, is_valid | Status flags. **Valid** = in scope (not wholesale) and not cancelled. |
+| source, pos_location | `web`, `pos` or `shopify_draft_order`; the pop-up event for POS sales. |
+| discount_code, discount_type | Code used (upper-case) and its type: None, Welcome, Loyalty, Black Friday, Seasonal sale, Pop-up, Influencer, Affiliate. |
+| attribution_rule, channel, channel_group, campaign, campaign_type | Last-click channel of the order and the rule that set it (1 POS, 2 UTM, 3 click ID, 4 referrer, 5 Direct), as in the CAC project. |
+
+## fact_order_lines: one row per order line
+
+| Column | Meaning |
+|---|---|
+| order_line_id, order_id | Line and order IDs. |
+| sku, product_title, category | Product, after SKU repairs. |
+| qty | Quantity. |
+| line_gross_usd, line_discount_usd, line_net_usd | Line value before discount, discount, and after discount (ex-tax). |
+| unit_cost_usd, line_cogs_usd | Unit cost in force on the order date, and qty × unit cost. |
+| order_date, customer_key, is_first_order, is_valid | Copied from the order. |
+
+## dim_customers: one row per new customer
+
+One row per person with at least one valid order, described by their first valid order.
+
+| Column | Meaning |
+|---|---|
+| customer_key | As in fact_orders. |
+| first_order_id, first_order_date | The first valid order. |
+| cohort_month | YYYY-MM of the first order: the customer's monthly cohort. |
+| first_order_country | Shipping country of the first order. |
+| acquisition_channel, acquisition_channel_group, acquisition_campaign, acquisition_campaign_type | Channel, group, campaign and campaign type of the first order. |
+| first_discount_code, first_discount_type | Discount code and type on the first order. |
+| first_order_net_revenue_usd, first_order_margin_usd, first_order_units | Value of the first order. |
+| first_product_sku, first_product, first_product_category | The highest-value line of the first order. |
+| n_accounts | Shopify accounts merged into this person (0 for guest-only buyers). |
+| accepts_email, accepts_sms | Marketing consent on any of their accounts. |
+| is_guest_only | True if the person never created an account. |
+
+## cleaning_log
+
+One row per cleaning step: the table, what was done, and how many rows it touched.

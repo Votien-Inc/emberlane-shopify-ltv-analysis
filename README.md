@@ -26,7 +26,8 @@ The questions, definitions and data sources are in [docs/business_questions.md](
 |---|---|
 | **Source** | Shopify orders, line items, products, refunds and customers, two 3PL warehouses' invoices and monthly FX rates (a synthetic dataset; see the [disclaimer](#data-disclaimer)) |
 | **Time range** | December 2022 – November 2026 (4 years); every customer's first order is inside the data |
-| **Markets** | US, Canada, UK and Australia |
+| **Markets** | US, Canada, UK and Australia, converted to USD and shown without sales tax |
+| **After cleaning** | 81,740 valid orders · 46,805 new customers · $7.81M net revenue · $3.94M contribution margin |
 
 Column definitions are in the [data dictionary](docs/data_dictionary.md).
 
@@ -34,11 +35,11 @@ Column definitions are in the [data dictionary](docs/data_dictionary.md).
 
 ## 3. Approach
 
-*Planned notebooks; none are done yet.*
+*Notebook 1 is done; the rest are planned.*
 
 | Notebook | What it does | Questions |
 |---|---|---|
-| `01_clean_and_model` | Clean the Shopify exports, merge duplicate customers, credit each new customer to the channel of their first order, and work out the contribution margin of every order (net sales minus refunds, product cost, fulfilment and payment fees) | Foundation |
+| [`01_clean_and_model`](notebooks/01_clean_and_model.ipynb) | Clean the Shopify exports, merge duplicate customers, credit each new customer to the channel of their first order, and work out the contribution margin of every order (net sales minus refunds, product cost, fulfilment and payment fees) | Foundation |
 | `02_repeat_and_retention` | Repeat-purchase curves and monthly cohort retention | Q20, Q21 |
 | `03_historical_ltv` | LTV at 3, 6, 12 and 24 months, on revenue and on contribution margin | Q22 |
 | `04_ltv_by_segment` | 12-month LTV by acquisition channel, first product, first discount code and country | Q23, Q24 |
@@ -81,6 +82,7 @@ emberlane-shopify-ltv-analysis/
 │   ├── raw/            # 13 source exports (Shopify, ad platforms, GA4, 3PLs, FX, finance)
 │   └── processed/      # Cleaned tables (created by the notebooks, not committed)
 ├── notebooks/
+│   └── 01_clean_and_model.ipynb
 ├── docs/
 │   ├── business_questions.md
 │   └── data_dictionary.md
