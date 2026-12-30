@@ -138,7 +138,7 @@ Columns: `Day`, `Campaign`, `Campaign type` (Search, Shopping, Performance Max),
 
 # Processed tables
 
-Created in `data/processed/` by notebook 1. Money is in USD without sales tax, converted at the order month's average rate.
+Created in `data/processed/` by the notebooks (notebook 1 unless stated). Money is in USD without sales tax, converted at the order month's average rate.
 
 ## fact_orders: one row per order
 
@@ -197,3 +197,19 @@ One row per person with at least one valid order, described by their first valid
 ## cleaning_log
 
 One row per cleaning step: the table, what was done, and how many rows it touched.
+
+## repeat_rates (notebook 2)
+
+| Column | Meaning |
+|---|---|
+| within_days | Window after the first order: 30, 90, 180, 365 or 730 days. |
+| repeat_rate | Share of new customers who placed a second valid order within the window. |
+| customers_observed | New customers whose first order is at least that many days before the cut-off (30 November 2026). |
+
+## cohort_retention_monthly (notebook 2)
+
+One row per monthly cohort (`cohort_month`), one column per month since the first order (1, 2, ...). Each value is the share of the cohort who placed at least one valid order in that calendar month. Months a cohort has not reached are blank.
+
+## cumulative_revenue_by_cohort_year (notebook 2)
+
+One row per month since the first order (0 = the first order alone), one column per cohort year. Each value is the average cumulative net revenue per new customer up to that month. A cohort year is shown only up to the month its youngest customer has reached.
