@@ -213,3 +213,22 @@ One row per monthly cohort (`cohort_month`), one column per month since the firs
 ## cumulative_revenue_by_cohort_year (notebook 2)
 
 One row per month since the first order (0 = the first order alone), one column per cohort year. Each value is the average cumulative net revenue per new customer up to that month. A cohort year is shown only up to the month its youngest customer has reached.
+
+## customer_ltv (notebook 3)
+
+One row per new customer. A horizon the customer has not reached by the cut-off is blank.
+
+| Column | Meaning |
+|---|---|
+| customer_key, first_order_date, cohort_month | As in dim_customers. |
+| orders_3m, orders_6m, orders_12m, orders_24m | Valid orders in the first 3, 6, 12 or 24 months (N × 30.4 days), including the first. |
+| revenue_3m … revenue_24m | Net revenue from those orders. |
+| margin_3m … margin_24m | Contribution margin from those orders. |
+
+## ltv_summary (notebook 3)
+
+One row per horizon (3, 6, 12, 24 months): customers observed, orders per customer, average revenue and margin LTV, margin as a share of revenue, and revenue LTV as a multiple of the same customers' first order.
+
+## ltv_by_cohort_month (notebook 3)
+
+One row per monthly cohort: customers, and average revenue and margin LTV at each horizon. Blank unless every customer in the cohort has reached the horizon.

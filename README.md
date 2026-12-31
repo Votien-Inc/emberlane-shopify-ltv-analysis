@@ -35,13 +35,13 @@ Column definitions are in the [data dictionary](docs/data_dictionary.md).
 
 ## 3. Approach
 
-*Notebooks 1 and 2 are done; the rest are planned.*
+*Notebooks 1–3 are done; the rest are planned.*
 
 | Notebook | What it does | Questions |
 |---|---|---|
 | [`01_clean_and_model`](notebooks/01_clean_and_model.ipynb) | Clean the Shopify exports, merge duplicate customers, credit each new customer to the channel of their first order, and work out the contribution margin of every order (net sales minus refunds, product cost, fulfilment and payment fees) | Foundation |
 | [`02_repeat_and_retention`](notebooks/02_repeat_and_retention.ipynb) | Repeat-purchase curves and monthly cohort retention | Q20, Q21 |
-| `03_historical_ltv` | LTV at 3, 6, 12 and 24 months, on revenue and on contribution margin | Q22 |
+| [`03_historical_ltv`](notebooks/03_historical_ltv.ipynb) | LTV at 3, 6, 12 and 24 months, on revenue and on contribution margin | Q22 |
 | `04_ltv_by_segment` | 12-month LTV by acquisition channel, first product, first discount code and country | Q23, Q24 |
 | `05_predictive_ltv` | Predicted future value and probability of still being active for each customer | Q25 |
 
@@ -49,7 +49,7 @@ Column definitions are in the [data dictionary](docs/data_dictionary.md).
 
 ## 4. Results
 
-*Results so far: notebook 2. Notebooks 3–5 will add lifetime value, segments and the predictive model.*
+*Results so far: notebooks 2 and 3. Notebooks 4 and 5 will add segments and the predictive model.*
 
 ### Repeat purchases and retention · [notebook 2](notebooks/02_repeat_and_retention.ipynb)
 
@@ -79,7 +79,38 @@ Each quarter's new customers follow the same curve: about 6–8% order in the mo
 
 ![Cumulative revenue](reports/figures/q21_cumulative_revenue.png)
 
-**Recent cohorts are worth more, because their first orders are larger.** A 2025 customer has brought in \$141.20 of net revenue by month 6, against \$129.52 for a 2023 customer (+9.0%). Almost all of the gap is in the first order (\$103.35 vs \$93.58); what customers spend after it is about the same. A 2023 customer reaches \$175.46 by month 24, close to twice their first order.
+**Recent cohorts are worth more, because their first orders are larger.** A 2025 customer has brought in \$136.75 of net revenue by month 6, against \$125.59 for a 2023 customer (+8.9%). Almost all of the gap is in the first order (\$103.35 vs \$93.58); what customers spend after it is about the same. A 2023 customer reaches \$173.54 by month 24, close to twice their first order.
+
+### Historical lifetime value · [notebook 3](notebooks/03_historical_ltv.ipynb)
+
+#### 4. A new customer earns \$75 of margin in their first year and \$86 in two (Q22)
+
+![LTV curve](reports/figures/q22_ltv_curve.png)
+
+| Months after first order | Customers observed | Orders per customer | Revenue LTV | Margin LTV |
+|---|---|---|---|---|
+| 3 | 43,054 | 1.20 | \$116.66 | \$57.91 |
+| 6 | 39,734 | 1.36 | \$130.75 | \$65.00 |
+| 12 | 33,135 | 1.60 | \$151.68 | \$75.33 |
+| 24 | 19,822 | 1.89 | \$173.90 | \$85.66 |
+
+Each horizon counts only customers who have been around that long, so recent buyers don't drag the average down. Margin LTV is 49.3–49.7% of revenue LTV at every horizon. Revenue LTV is 1.56x the first order after a year and 1.86x after two.
+
+#### 5. Product cost and fulfilment take most of what a customer spends (Q22)
+
+![LTV bridge](reports/figures/q22_ltv_bridge.png)
+
+Of \$158.70 in first-year net sales per customer, product cost takes \$54.38 (34.3%) and fulfilment \$24.39 (15.4%); refunds and payment fees take another \$12.70, and shipping charged adds back \$8.09. Repeat orders keep a little more (51.4% of revenue vs 49.7% for first orders) because they carry half the discount.
+
+#### 6. 2025's customers are the most valuable yet, and value is concentrated (Q22)
+
+![LTV by cohort](reports/figures/q22_ltv_by_cohort.png)
+
+12-month margin LTV is \$80.85–82.03 for the 2025 Q1–Q3 cohorts, against \$69.69–76.04 for every quarter before.
+
+![LTV concentration](reports/figures/q22_ltv_concentration.png)
+
+The top 10% of customers earn 36.1% of first-year margin and the top 20% earn 55.5%. The 35.8% who order again within a year deliver 59.4% of it (\$125.11 each vs \$47.59 for one-time buyers). At the other end, 4.5% of customers lose money in their first year, 83% of them because of refunds.
 
 ---
 
@@ -113,7 +144,8 @@ emberlane-shopify-ltv-analysis/
 │   └── processed/      # Cleaned tables (created by the notebooks, not committed)
 ├── notebooks/
 │   ├── 01_clean_and_model.ipynb
-│   └── 02_repeat_and_retention.ipynb
+│   ├── 02_repeat_and_retention.ipynb
+│   └── 03_historical_ltv.ipynb
 ├── docs/
 │   ├── business_questions.md
 │   └── data_dictionary.md
