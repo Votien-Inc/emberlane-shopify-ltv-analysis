@@ -1,12 +1,28 @@
 <h1 align="center">Emberlane Home Co.: Customer Lifetime Value Analysis</h1>
 
 <p align="center">
-<b>What is a customer worth to a direct-to-consumer home-goods brand on Shopify, how quickly do they come back, and which channels, products and offers bring the most valuable ones? <i>(Work in progress: the headline result goes here once the analysis is done.)</i></b>
+<img src="reports/figures/q22_ltv_curve.png" width="900" alt="Revenue and margin lifetime value per new customer over 36 months">
 </p>
 
 <p align="center">
-<code>Python</code> · <code>pandas</code> · <code>Matplotlib</code> · <code>Jupyter</code> · <code>Cohort analysis</code> · <code>Customer lifetime value</code> · <code>Retention</code> · <code>BG/NBD</code>
+<b>What a customer is worth to a direct-to-consumer home-goods brand on Shopify (46.8K customers, Dec 2022 – Nov 2026). A new customer leaves $75 of contribution margin in their first year and $86 in two; only 36% order again within a year, but they deliver 59% of first-year margin. Pop-up and referral customers are worth the most, discounts mostly cost margin on the first order, and 64% of past customers have probably stopped buying.</b>
 </p>
+
+<p align="center">
+<code>Python</code> · <code>pandas</code> · <code>Matplotlib</code> · <code>Jupyter</code> · <code>Cohort analysis</code> · <code>Customer lifetime value</code> · <code>Retention</code> · <code>SciPy</code> · <code>BG/NBD</code> · <code>Gamma-Gamma</code>
+</p>
+
+---
+
+## In 30 seconds: question → insight → action
+
+| Business question | What the data shows | Recommended action |
+|---|---|---|
+| Do first-time buyers come back? | **35.8% order again within a year**, 43.5% within two. The second order is the hardest to win: 36% of buyers place one within a year, but 47% of two-time buyers place a third. | Build the post-purchase journey around winning the second order. |
+| What is a customer worth? | **\$75 of contribution margin in the first year and \$86 in two** (\$152 and \$174 of revenue). Product cost and fulfilment take about half of every revenue dollar. | Judge acquisition cost against margin LTV, which is half the revenue figure. |
+| Which customers are worth the most? | Pop-up (\$93), referral (\$89) and Google brand-search (\$96) customers lead; TikTok, influencer and affiliate customers are worth \$58–59. Overseas customers are worth \$27–53 against \$80 in the US. | Grow pop-ups and referrals; review overseas shipping prices. |
+| Do discounts attract worse customers? | Code starters are worth **18% less**, but 72% of the gap is the discounted first order. Influencer and affiliate code starters are the exception: they come back much less. | Keep welcome codes; pay partners on repeat customers, not first orders. |
+| Who has stopped buying? | **64% of past customers have probably lapsed.** The 36% likely still active hold 76% of next year's predicted margin; 1,959 former high-value buyers are lapsed. | Run a win-back campaign for lapsed high-value buyers. |
 
 ---
 
@@ -35,21 +51,17 @@ Column definitions are in the [data dictionary](docs/data_dictionary.md).
 
 ## 3. Approach
 
-*Notebooks 1–4 are done; notebook 5 is planned.*
-
 | Notebook | What it does | Questions |
 |---|---|---|
 | [`01_clean_and_model`](notebooks/01_clean_and_model.ipynb) | Clean the Shopify exports, merge duplicate customers, credit each new customer to the channel of their first order, and work out the contribution margin of every order (net sales minus refunds, product cost, fulfilment and payment fees) | Foundation |
 | [`02_repeat_and_retention`](notebooks/02_repeat_and_retention.ipynb) | Repeat-purchase curves and monthly cohort retention | Q20, Q21 |
 | [`03_historical_ltv`](notebooks/03_historical_ltv.ipynb) | LTV at 3, 6, 12 and 24 months, on revenue and on contribution margin | Q22 |
 | [`04_ltv_by_segment`](notebooks/04_ltv_by_segment.ipynb) | 12-month LTV by acquisition channel, first product, first discount code and country | Q23, Q24 |
-| `05_predictive_ltv` | Predicted future value and probability of still being active for each customer | Q25 |
+| [`05_predictive_ltv`](notebooks/05_predictive_ltv.ipynb) | Predicted future value and probability of still being active for each customer | Q25 |
 
 ---
 
 ## 4. Results
-
-*Results so far: notebooks 2–4. Notebook 5 will add the predictive model.*
 
 ### Repeat purchases and retention · [notebook 2](notebooks/02_repeat_and_retention.ipynb)
 
@@ -154,11 +166,51 @@ Customers whose first order used a code are worth \$66.25 in 12 months, against 
 The gap persists at 24 months (\$77.87 vs \$90.30).
 </details>
 
+### Predicted lifetime value · [notebook 5](notebooks/05_predictive_ltv.ipynb)
+
+#### 11. A tested model forecasts each customer's future purchases (Q25)
+
+Each customer's future purchases are forecast with an **MBG/NBD** model and their order values with a **Gamma-Gamma** model, both written out in `scipy` (the usual `lifetimes` package no longer runs on current pandas). Fitted only on data to November 2025, the model predicted 9,907 purchases for the following year against 9,376 actual (+5.7%), and the customers it ranked highest really did spend the most.
+
+![Hold-out test](reports/figures/q25_holdout_test.png)
+
+<details>
+<summary>Hold-out ranking and model choice</summary>
+
+![Hold-out ranking](reports/figures/q25_holdout_ranking.png)
+
+MBG/NBD fits better than the standard BG/NBD (log-likelihood −113,095 vs −113,269; hold-out error +5.7% vs +10.1%). BG/NBD also treats every one-time buyer as certain to be active, which cannot be right when two-thirds never return. The Gamma-Gamma model predicted hold-out order values within 3.4%.
+</details>
+
+#### 12. Most past customers have probably stopped buying; the active third hold most of the future value (Q25)
+
+![Value by probability of being active](reports/figures/q25_value_by_p_alive.png)
+
+**64.0% of customers (29,978) have under a 30% chance of still being active.** The 36.0% above it hold 75.6% of next year's predicted margin. From 30 November 2026, the current customers are expected to bring \$554K of contribution margin in the next 12 months and \$1.13M over three years.
+
+![Probability of being active](reports/figures/q25_p_alive_curves.png)
+
+Frequent buyers are the most likely to be active, but a long silence is a strong warning: a customer with 8 orders drops below 30% after about 35 weeks without ordering, one with 2 orders after about 60. **1,959 former high-value repeat buyers** (\$294 of past margin each on average) are probably lapsed, with a median of 84 weeks since their last order.
+
 ---
 
 ## 5. Recommendations
 
-*To come.*
+1. **Make the second order the retention priority.** Two-thirds of first-time buyers never return, but each order after the second comes more easily. Aim post-purchase emails and offers at the first few months: half of second orders arrive within about four (median 130 days).
+2. **Set acquisition targets on margin, not revenue.** A customer leaves \$75 of contribution margin in their first year, not \$152 of revenue. That margin, not revenue, is what pays back what they cost to win.
+3. **Grow the channels that bring loyal customers.** Pop-up and referral customers are worth over \$89 in their first year, and 42–46% order again. A formal referral programme and more pop-ups play to that.
+4. **Pay influencers and affiliates for customers who come back.** Their customers are worth about 23% less than average and rarely return. Tie fees or commissions to second orders, or to 90-day revenue.
+5. **Keep welcome codes, but count their cost.** Discount starters behave almost like full-price customers after their first order; the code mostly costs margin up front. Test smaller welcome discounts rather than dropping them.
+6. **Fix overseas economics before expanding abroad.** Overseas customers order again as often as US customers but earn 34–66% less margin: fulfilment costs about \$29 per order against \$13, and UK and Australian prices include VAT/GST. Review international shipping prices and free-shipping thresholds.
+7. **Lean into bedding as a first purchase.** Bedding starters are worth almost twice the average because their first order is large, and they return as often as anyone else. Feature bedding in acquisition campaigns.
+8. **Run a win-back campaign for lapsed high-value buyers, and watch for silence.** 1,959 former repeat buyers worth \$294 each in past margin have probably stopped buying. For active customers, trigger outreach once their chance of being active drops (about 35 weeks of silence for frequent buyers, 60 for occasional ones).
+
+### Limitations
+
+- **History is not cause.** Segment differences show which customers have been worth more, not that changing the channel or offer will produce the same value. Testing (for example a smaller welcome discount for half of new visitors) is the way to confirm it.
+- **The forecasts assume business as usual.** The models ignore seasonality and marketing, assume a customer's buying rate and order value are steady while they are active, and are undiscounted. They ran 6–8% high in the hold-out year.
+- **Value, not profitability.** Lifetime value here is not set against acquisition cost. LTV:CAC and payback by channel are the subject of the next project.
+- **Synthetic dataset.** The figures demonstrate the method and its business use, not results for a real store.
 
 ---
 
@@ -188,7 +240,8 @@ emberlane-shopify-ltv-analysis/
 │   ├── 01_clean_and_model.ipynb
 │   ├── 02_repeat_and_retention.ipynb
 │   ├── 03_historical_ltv.ipynb
-│   └── 04_ltv_by_segment.ipynb
+│   ├── 04_ltv_by_segment.ipynb
+│   └── 05_predictive_ltv.ipynb
 ├── docs/
 │   ├── business_questions.md
 │   └── data_dictionary.md

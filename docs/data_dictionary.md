@@ -246,3 +246,22 @@ One row per segment of each dimension (acquisition_channel, acquisition_campaign
 | margin_after_first | Average margin from later orders in the first 12 months. |
 | ordered_again | Share who placed a second order within 12 months. |
 | index_vs_avg | Margin LTV as an index of the all-customer average (100 = average). |
+
+## customer_predicted_ltv (notebook 5)
+
+One row per customer, forecast from 30 November 2026 with the MBG/NBD and Gamma-Gamma models. Purchases are counted as purchase days.
+
+| Column | Meaning |
+|---|---|
+| customer_key | As in dim_customers. |
+| repeat_purchases | Purchases after the first (the models' frequency, `x`). |
+| weeks_first_to_last, weeks_as_customer, weeks_since_last | Weeks from first to last purchase (`t_x`), from first purchase to the cut-off (`T`), and since the last purchase. |
+| avg_repeat_purchase_revenue | Average net revenue of repeat purchases (`m`); blank for one-time buyers. |
+| p_alive, p_alive_band | Probability that the customer is still active, and its band (under 15%, 15-30%, 30-50%, 50% or more). Below 30% is treated as probably lapsed. |
+| expected_order_value | Gamma-Gamma estimate of net revenue per future purchase. |
+| purchases_1y, revenue_1y, margin_1y | Expected purchases, net revenue and contribution margin in the next 12 months. Margin uses the repeat-order margin ratio (51.4%). |
+| purchases_3y, revenue_3y, margin_3y | The same over the next 3 years (undiscounted). |
+
+## model_parameters (notebook 5)
+
+Fitted parameters: MBG/NBD (`r`, `alpha`, `a`, `b`) and Gamma-Gamma (`p`, `q`, `gamma`).
