@@ -232,3 +232,17 @@ One row per horizon (3, 6, 12, 24 months): customers observed, orders per custom
 ## ltv_by_cohort_month (notebook 3)
 
 One row per monthly cohort: customers, and average revenue and margin LTV at each horizon. Blank unless every customer in the cohort has reached the horizon.
+
+## segment_ltv (notebook 4)
+
+One row per segment of each dimension (acquisition_channel, acquisition_campaign, first_product_category, first_product with 100+ customers, first_discount_type, first_order_country). Customers with 12 months of history only.
+
+| Column | Meaning |
+|---|---|
+| dimension, segment | The customer attribute and its value. |
+| customers | New customers in the segment. |
+| revenue_ltv_12m, margin_ltv_12m | Average 12-month revenue and margin LTV. |
+| first_order_margin | Average contribution margin of the first order. |
+| margin_after_first | Average margin from later orders in the first 12 months. |
+| ordered_again | Share who placed a second order within 12 months. |
+| index_vs_avg | Margin LTV as an index of the all-customer average (100 = average). |

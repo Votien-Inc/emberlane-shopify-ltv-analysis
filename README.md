@@ -35,21 +35,21 @@ Column definitions are in the [data dictionary](docs/data_dictionary.md).
 
 ## 3. Approach
 
-*Notebooks 1–3 are done; the rest are planned.*
+*Notebooks 1–4 are done; notebook 5 is planned.*
 
 | Notebook | What it does | Questions |
 |---|---|---|
 | [`01_clean_and_model`](notebooks/01_clean_and_model.ipynb) | Clean the Shopify exports, merge duplicate customers, credit each new customer to the channel of their first order, and work out the contribution margin of every order (net sales minus refunds, product cost, fulfilment and payment fees) | Foundation |
 | [`02_repeat_and_retention`](notebooks/02_repeat_and_retention.ipynb) | Repeat-purchase curves and monthly cohort retention | Q20, Q21 |
 | [`03_historical_ltv`](notebooks/03_historical_ltv.ipynb) | LTV at 3, 6, 12 and 24 months, on revenue and on contribution margin | Q22 |
-| `04_ltv_by_segment` | 12-month LTV by acquisition channel, first product, first discount code and country | Q23, Q24 |
+| [`04_ltv_by_segment`](notebooks/04_ltv_by_segment.ipynb) | 12-month LTV by acquisition channel, first product, first discount code and country | Q23, Q24 |
 | `05_predictive_ltv` | Predicted future value and probability of still being active for each customer | Q25 |
 
 ---
 
 ## 4. Results
 
-*Results so far: notebooks 2 and 3. Notebooks 4 and 5 will add segments and the predictive model.*
+*Results so far: notebooks 2–4. Notebook 5 will add the predictive model.*
 
 ### Repeat purchases and retention · [notebook 2](notebooks/02_repeat_and_retention.ipynb)
 
@@ -112,6 +112,48 @@ Of \$158.70 in first-year net sales per customer, product cost takes \$54.38 (34
 
 The top 10% of customers earn 36.1% of first-year margin and the top 20% earn 55.5%. The 35.8% who order again within a year deliver 59.4% of it (\$125.11 each vs \$47.59 for one-time buyers). At the other end, 4.5% of customers lose money in their first year, 83% of them because of refunds.
 
+### Lifetime value by segment · [notebook 4](notebooks/04_ltv_by_segment.ipynb)
+
+#### 7. Pop-up and referral customers are worth the most; TikTok, influencer and affiliate the least (Q23)
+
+![LTV by channel](reports/figures/q23_ltv_by_channel.png)
+
+12-month margin LTV ranges from \$93.20 (pop-ups) and \$89.33 (referrals) down to \$59.32 (TikTok Ads), \$58.10 (influencers) and \$57.91 (affiliates). The gap opens after the first order: 20.3% of TikTok customers order again within a year, against 45.6% of referred customers. Google brand-search customers are the most valuable paid segment (\$96.24).
+
+#### 8. The first product sets the first order, not loyalty (Q23)
+
+![LTV by first product](reports/figures/q23_ltv_by_first_product.png)
+
+Bedding starters are worth \$140.35, almost twice the average, because their first order is large; candle starters are worth \$57.34. After the first order every category adds about the same (\$27–28) and the same share order again (35–37%).
+
+#### 9. Overseas customers are just as loyal but keep far less margin (Q23)
+
+![LTV by country](reports/figures/q23_ltv_by_country.png)
+
+US customers are worth \$80.42 in their first year; Canadian \$52.68, Australian \$38.24 and British \$27.06. They order again as often as US customers, but fulfilment costs about \$29 per order abroad against \$13 in the US, and UK and Australian revenue is lower once VAT/GST is removed.
+
+#### 10. Discount starters are worth 18% less, mostly because of the first order (Q24)
+
+![LTV by first discount](reports/figures/q24_ltv_by_first_discount.png)
+
+Customers whose first order used a code are worth \$66.25 in 12 months, against \$80.66 for full-price starters. 72% of the gap is the discounted, smaller first order. Holding channel, product, country and cohort year fixed, code starters earn only \$2.13 less after their first order, so **discounts mostly cost money up front rather than attracting worse customers**. The exception is influencer and affiliate codes, whose starters come back much less (27–29% order again vs 37%).
+
+<details>
+<summary>By code type</summary>
+
+| First-order code | Customers | 12-month margin LTV | Ordered again |
+|---|---|---|---|
+| Pop-up | 232 | \$85.24 | 39.2% |
+| No code | 20,870 | \$80.66 | 36.8% |
+| Welcome | 7,610 | \$70.05 | 35.7% |
+| Seasonal sale | 911 | \$63.42 | 35.8% |
+| Black Friday | 612 | \$62.64 | 36.8% |
+| Affiliate | 657 | \$57.55 | 26.8% |
+| Influencer | 2,234 | \$56.16 | 28.5% |
+
+The gap persists at 24 months (\$77.87 vs \$90.30).
+</details>
+
 ---
 
 ## 5. Recommendations
@@ -145,7 +187,8 @@ emberlane-shopify-ltv-analysis/
 ├── notebooks/
 │   ├── 01_clean_and_model.ipynb
 │   ├── 02_repeat_and_retention.ipynb
-│   └── 03_historical_ltv.ipynb
+│   ├── 03_historical_ltv.ipynb
+│   └── 04_ltv_by_segment.ipynb
 ├── docs/
 │   ├── business_questions.md
 │   └── data_dictionary.md
